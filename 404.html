@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ops! Algo deu errado — AvaliaTrabalho</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef4ff;color:#17233b;text-align:center;padding:24px 14px}
+.logo{font-size:30px;font-weight:800;color:#0b3d91}.logo span{color:#0b5ed7}
+.card{max-width:760px;margin:18px auto;background:#fff;border-radius:22px;padding:26px 18px;box-shadow:0 10px 30px rgba(11,61,145,.16)}
+h1{color:#0b3d91;margin:6px 0}p{line-height:1.55}.btn{display:inline-block;background:#0b5ed7;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:13px 20px;margin:6px;box-shadow:0 4px 0 #073a86}
+.btn.claro{background:#fff;color:#0b5ed7;border:2px solid #0b5ed7;box-shadow:0 4px 0 #b9d2f2}
+canvas{width:100%;max-width:680px;height:220px;background:linear-gradient(#dff0ff,#fff);border:2px solid #b9d2f2;border-radius:16px;touch-action:none}
+.mini{font-size:14px;color:#5a6478}
+</style></head><body>
+<div class="logo">🏢 Avalia<span>Trabalho</span></div>
+<div class="card">
+<h1>Ops! Algo deu errado</h1>
+<p>A página existe, mas aconteceu um erro técnico. Já estamos resolvendo. Tente de novo em alguns minutos.</p>
+<p><a class="btn" href="" onclick="location.reload();return false">Tentar de novo</a><a class="btn claro" href="/">Página inicial</a></p>
+<h2>Enquanto isso, jogue: Corrida do Trabalhador</h2>
+<p class="mini">Toque na tela ou aperte espaço para pular. Desvie das caixas e cones. A cada 10 pontos, sobe o nível e fica mais rápido.</p>
+<canvas id="jogo" width="680" height="220"></canvas>
+<p><strong>Pontos:</strong> <span id="pontos">0</span> • <strong>Nível:</strong> <span id="nivel">1</span> • <strong>Recorde:</strong> <span id="recorde">0</span></p>
+<p id="msg" class="mini">Toque para começar.</p>
+</div>
+<script>
+const c=document.getElementById('jogo'),x=c.getContext('2d');let jogando=false,perdeu=false,pontos=0,nivel=1,recorde=+localStorage.getItem('avalia404recorde')||0;
+let py=150,vy=0,obs=[],frame=0,vel=5;document.getElementById('recorde').textContent=recorde;
+function reset(){pontos=0;nivel=1;py=150;vy=0;obs=[];frame=0;vel=5;perdeu=false}
+function pular(){if(!jogando){reset();jogando=true;document.getElementById('msg').textContent='Boa corrida!'}else if(py>=150)vy=-13}
+c.addEventListener('pointerdown',pular);document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();pular()}});
+function trabalhador(px,py){x.fillStyle='#b97a4e';x.beginPath();x.arc(px+18,py+14,13,0,7);x.fill();x.fillStyle='#f7b500';x.beginPath();x.arc(px+18,py+10,16,Math.PI,0);x.fill();x.fillRect(px,py+8,36,6);x.fillStyle='#f97316';x.fillRect(px+6,py+27,24,24);x.strokeStyle='#17233b';x.lineWidth=5;x.lineCap='round';const p=Math.sin(frame/4)*10;x.beginPath();x.moveTo(px+14,py+50);x.lineTo(px+8+p,py+68);x.moveTo(px+23,py+50);x.lineTo(px+30-p,py+68);x.stroke()}
+function loop(){x.clearRect(0,0,680,220);x.fillStyle='#fff3c4';x.beginPath();x.arc(610,42,26,0,7);x.fill();x.fillStyle='#b9d2f2';for(let i=0;i<5;i++){const bx=((i*170-frame*1.2)%760+760)%760-40;x.fillRect(bx,105-(i%3)*18,54,78)}x.fillStyle='#0b5ed7';x.fillRect(0,188,680,4);x.fillStyle='#8fb6ea';for(let i=0;i<12;i++){const gx=((i*70-frame*vel)%760+760)%760-40;x.fillRect(gx,198,34,4)}
+if(jogando){frame++;vy+=0.7;py+=vy;if(py>150){py=150;vy=0}if(frame%75===0)obs.push({x:700,tipo:Math.random()<.5?'caixa':'cone'});obs.forEach(o=>o.x-=vel);obs=obs.filter(o=>o.x>-50);if(frame%18===0){pontos++;nivel=1+Math.floor(pontos/10);vel=5+(nivel-1)*0.8;document.getElementById('pontos').textContent=pontos;document.getElementById('nivel').textContent=nivel}
+for(const o of obs){if(o.tipo==='caixa'){x.fillStyle='#b7791f';x.fillRect(o.x,152,36,36);x.strokeStyle='#7c4a03';x.strokeRect(o.x,152,36,36);x.beginPath();x.moveTo(o.x,152);x.lineTo(o.x+36,188);x.moveTo(o.x+36,152);x.lineTo(o.x,188);x.stroke()}else{x.fillStyle='#f97316';x.beginPath();x.moveTo(o.x+18,146);x.lineTo(o.x+36,188);x.lineTo(o.x,188);x.closePath();x.fill();x.fillStyle='#fff';x.fillRect(o.x+10,168,16,7)}
+if(o.x<105&&o.x+34>72&&py+62>150){jogando=false;perdeu=true;if(pontos>recorde){recorde=pontos;localStorage.setItem('avalia404recorde',recorde);document.getElementById('recorde').textContent=recorde}document.getElementById('msg').textContent='Você tropeçou! Toque para jogar de novo.'}}}
+trabalhador(70,py);if(!jogando){x.fillStyle='rgba(11,61,145,.9)';x.font='bold 24px Arial';x.textAlign='center';x.fillText(perdeu?'Fim de jogo':'Toque para começar',340,92)}requestAnimationFrame(loop)}loop();
+</script></body></html>
